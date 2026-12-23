@@ -61,3 +61,7 @@ Katze.app/Contents/MacOS/Katze --pruefen               # vier Stunden Katzenlebe
 Katze.app/Contents/MacOS/Katze --fenstertest test.png  # die echte App mit gespielter Maus
 Katze.app/Contents/MacOS/Katze --bogen bogen.png       # alle Posen und Farben auf einem Bild
 ```
+
+## Lizenz
+
+[MIT](LICENSE)
