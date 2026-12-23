@@ -22,9 +22,10 @@ final class KatzenAnsicht: NSView {
         z.katze(k.pose, blick: k.blick, hoehe: max(0, k.y - app.welt.boden) / k.g)
         k.teilchen.forEach(z.teilchen)
     }
-    override func mouseDown(with e: NSEvent) { app.greifen() }
-    override func mouseDragged(with e: NSEvent) { app.ziehen() }
-    override func mouseUp(with e: NSEvent) { app.absetzen() }
+    private func gilt(_ e: NSEvent) -> Bool { !app.imTest || e.eventNumber == KatzenApp.testKennung }
+    override func mouseDown(with e: NSEvent) { if gilt(e) { app.greifen() } }
+    override func mouseDragged(with e: NSEvent) { if gilt(e) { app.ziehen() } }
+    override func mouseUp(with e: NSEvent) { if gilt(e) { app.absetzen() } }
     override func rightMouseDown(with e: NSEvent) { NSMenu.popUpContextMenu(app.baueMenue(), with: e, for: self) }
 }
 
@@ -42,6 +43,7 @@ final class KatzenApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // Austauschbar, damit der Fenstertest eine eigene Maus spielen kann
     var mausOrt: () -> NSPoint = { NSEvent.mouseLocation }, tasten: () -> Int = { NSEvent.pressedMouseButtons }
     var merk = UserDefaults.standard, imTest = false
+    static let testKennung = 4711   // im Test zählen nur gespielte Klicks, echte stören sonst
 
     func applicationDidFinishLaunching(_ n: Notification) {
         fell = Fell.alle.first { $0.kennung == merk.string(forKey: "fell") } ?? Fell.alle[0]

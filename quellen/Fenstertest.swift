@@ -9,9 +9,9 @@ func fenstertest(_ a: KatzenApp, _ datei: String) {
     func soll(_ ok: Bool, _ s: String) { print(ok ? "ok     " : "FEHLER ", s, "| \(a.katze.zustand) x=\(Int(a.katze.x)) y=\(Int(a.katze.y))"); if !ok { fehler += 1 } }
     func bild(_ s: String) { let v = a.ansicht!, b = v.bitmapImageRepForCachingDisplay(in: v.bounds)!; v.cacheDisplay(in: v.bounds, to: b); bilder.append((s, b)) }
     func kopf() -> NSPoint { NSPoint(x: a.katze.x + a.katze.pose.headX * a.katze.g * a.katze.blick, y: a.katze.y + a.katze.pose.headY * a.katze.g) }
-    func ereignis(_ t: NSEvent.EventType) {
+    func ereignis(_ t: NSEvent.EventType, fremd: Bool = false) {
         let f = a.fenster!.frame
-        a.fenster.sendEvent(NSEvent.mouseEvent(with: t, location: NSPoint(x: maus.x - f.minX, y: maus.y - f.minY), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: a.fenster.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+        a.fenster.sendEvent(NSEvent.mouseEvent(with: t, location: NSPoint(x: maus.x - f.minX, y: maus.y - f.minY), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: a.fenster.windowNumber, context: nil, eventNumber: fremd ? 0 : KatzenApp.testKennung, clickCount: 1, pressure: 1)!)
     }
     func menue(_ t: String) { let i = a.baueMenue().items.first { $0.title == t }; soll(i != nil, "Menüpunkt „\(t)“ da"); if let i { _ = a.perform(i.action!, with: i) } }
 
@@ -22,6 +22,7 @@ func fenstertest(_ a: KatzenApp, _ datei: String) {
     plan.append((3.75, { bild("gestreichelt"); soll(a.katze.glueck > 0.3, "Streicheln macht glücklich"); soll(!a.katze.teilchen.isEmpty, "Herzchen fliegen"); soll(!a.fenster.ignoresMouseEvents, "auf der Katze anfassbar") }))
     plan.append((3.9, { taste = 1; ereignis(.leftMouseDown) }))
     for i in 0..<30 { plan.append((3.95 + Double(i) * 0.03, { maus.x -= 9; maus.y += 9; ereignis(.leftMouseDragged) })) }
+    plan.append((4.5, { ereignis(.leftMouseUp, fremd: true) }))   // als klickte jemand während des Tests auf die Katze
     plan.append((4.7, { bild("hochgehoben"); soll(a.katze.zustand == .getragen && a.katze.y > a.welt.boden + 60, "hängt an der Maus") }))
     plan.append((4.95, { taste = 0; ereignis(.leftMouseUp); soll(a.katze.zustand == .fallen, "losgelassen: fällt") }))
     plan.append((5.15, { bild("fällt"); maus = NSPoint(x: 5, y: 900) }))
